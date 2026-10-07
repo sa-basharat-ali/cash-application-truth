@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cash application truth</title>
+<meta name="description" content="Three ERPs, one quarter of payments, a tiered cash-application engine scored against the truth: matched versus matched correctly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f2ee; --paper:#fffefb; --ink:#17181b; --mute:#646660; --line:#dad8d0; --line2:#ebe9e2;
+  --cash:#14724a; --cash-soft:#e2f2e9; --red:#b8322a; --red-soft:#f9e5e2; --amber:#9a6000; --amber-soft:#fbefd7;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace; --sans:"Instrument Sans",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1110; --paper:#171a18; --ink:#e8eae6; --mute:#9aa09a; --line:#2b302d; --line2:#212522;
+  --cash:#5fcf95; --cash-soft:#163323; --red:#ff8c80; --red-soft:#3a1d1a; --amber:#efb455; --amber-soft:#36280f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--sans);padding:28px 16px 64px;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.strip div{padding:9px 16px;border-right:1px solid var(--line)}.strip div:last-child{border-right:0}
+.lbl{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.val{font-weight:500;font-size:14px}
+h1{font:700 clamp(30px,4.8vw,44px)/1.06 var(--sans);letter-spacing:-.025em;margin:14px 0 12px;text-wrap:balance}
+.lede{color:var(--mute);max-width:66ch;margin:0}
+.erps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.erp{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;color:var(--mute)}
+.erp code{display:block;font:500 14px var(--mono);color:var(--ink);background:none;padding:0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hero div{background:var(--paper);padding:18px}
+.hero b{display:block;font:600 44px/1 var(--mono);letter-spacing:-.03em}
+.hero .ok b{color:var(--cash)}
+.hero span{font-size:14px;color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.head h2{font:600 18px/1.3 var(--sans);margin:0;text-wrap:balance}
+.head .no{font:500 12px var(--mono);color:var(--mute)}
+.body{padding:16px 18px}
+p{margin:0 0 12px;max-width:68ch}
+.note{font-size:13.5px;color:var(--mute)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:14px}
+th{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 18px;border-bottom:1px solid var(--line)}
+td{padding:10px 18px;border-bottom:1px solid var(--line2)}
+tr:last-child td{border-bottom:0}
+.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.steps{display:grid;gap:10px;padding:16px 18px}
+.step{display:grid;grid-template-columns:minmax(170px,300px) 1fr 70px;gap:12px;align-items:center;font-size:13.5px}
+.step .t{height:14px;background:var(--line2);border-radius:3px;overflow:hidden}
+.step .t i{display:block;height:100%;background:var(--cash)}
+.step .v{font:500 13px var(--mono);text-align:right}
+.memo{display:grid;gap:8px;padding:16px 18px}
+.row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;font-size:13.5px;padding:9px 12px;border:1px dashed var(--line);border-radius:8px}
+.row code{font:13px var(--mono);background:none;padding:0}
+.tag{font:500 11.5px var(--mono);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.bad{background:var(--red-soft);color:var(--red)}.warn{background:var(--amber-soft);color:var(--amber)}.good{background:var(--cash-soft);color:var(--cash)}
+.got{border-color:var(--amber)}.got .head{background:var(--amber-soft)}.got .head h2{color:var(--amber)}
+code{font:13px var(--mono);background:var(--line2);padding:1px 5px;border-radius:4px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+a{color:var(--cash)}
+@media (max-width:620px){
+  .strip{grid-template-columns:1fr}.strip div{border-right:0;border-bottom:1px solid var(--line)}
+  .erps,.hero{grid-template-columns:1fr}
+  .step{grid-template-columns:1fr 64px}.step .t{grid-column:1/-1;order:3}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="strip">
+    <div><div class="lbl">Role</div><div class="val">Data Engineer, first data hire</div></div>
+    <div><div class="lbl">Company</div><div class="val">Stuut</div></div>
+    <div><div class="lbl">Candidate</div><div class="val">Syed Ahmed Basharat Ali</div></div>
+  </div>
+
+  <header>
+    <h1>Matched is not the same as matched correctly</h1>
+    <p class="lede">Three companies on three ERPs, one quarter of incoming payments: 390 customers, 3,393 invoices, 2,377 payments, $31.16M. Staging SQL normalizes each ERP into one canonical receivable; a tiered cash-application engine runs over the payments in date order; every application is scored against the truth.</p>
+    <div class="erps">
+      <div class="erp"><code>INV-104233</code>dollars</div>
+      <div class="erp"><code>0000001842</code>leading zeros · cents · YYYYMMDD</div>
+      <div class="erp"><code>SI-0071512</code>net and tax in separate columns</div>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="Headline">
+    <div><span>payments matched, by count</span><b>99.0%</b></div>
+    <div class="ok"><span>payments matched <strong>correctly</strong>, by count</span><b>94.2%</b></div>
+  </section>
+  <p>Almost five points of payments were applied confidently to the wrong invoice. By dollars it's 98.5% matched, 95.0% correct. A rate that counts applications can't see the difference.</p>
+
+  <section class="card">
+    <div class="head"><h2>The canonical model is the matching engine</h2><span class="no">02 · correct by count</span></div>
+    <div class="steps">
+      <div class="step"><span>Raw ERP ids, exact text in the memo</span><span class="t"><i style="width:64.6%"></i></span><span class="v">64.6%</span></div>
+      <div class="step"><span>Canonical ids: prefixes, zeros, cents, tax</span><span class="t"><i style="width:79.8%"></i></span><span class="v">79.8%</span></div>
+      <div class="step"><span>Canonical ids + amount rules</span><span class="t"><i style="width:94.2%"></i></span><span class="v">94.2%</span></div>
+    </div>
+    <div class="body" style="padding-top:0"><p class="note" style="margin:0">Normalizing three ERPs' ids into one key is worth 15 points by count and 27 by dollars before any clever matching. The data model is most of the product.</p></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Matched, and wrong</h2><span class="no">03 · 04</span></div>
+    <div class="memo">
+      <div class="row"><span class="tag bad">96 · $720K</span><span>Amount match on a customer billed the same amount every month: the oldest open invoice is a guess</span><span class="tag warn">wrong invoice</span></div>
+      <div class="row"><span class="tag bad">19 · $365K</span><span>Multi-invoice payment, no remittance: the first combination that sums is not the right one</span><span class="tag warn">wrong invoices</span></div>
+      <div class="row"><span class="tag bad">27</span><span>Clean, correct reference, still failed: an earlier wrong match had already taken the invoice</span><span class="tag warn">cascade</span></div>
+    </div>
+    <div class="body" style="padding-top:0"><p style="margin:0"><b>38 invoices the customer already paid ($242K) still show open and past due.</b> For an agent that sends collections emails on its own, each one is an email asking a customer to pay an invoice they already paid.</p></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Where the dollars are</h2><span class="no">payments by remittance type</span></div>
+    <div class="tw"><table>
+      <thead><tr><th>Remittance</th><th class="n">Payments</th><th class="n">Share of $</th><th class="n">Correct</th></tr></thead>
+      <tbody>
+        <tr><td>Clean reference</td><td class="n">1,200</td><td class="n">39.0%</td><td class="n">98.2%</td></tr>
+        <tr><td>Several invoices in one payment</td><td class="n">252</td><td class="n">32.5%</td><td class="n">84.9%</td></tr>
+        <tr><td>No reference</td><td class="n">373</td><td class="n">11.4%</td><td class="n">81.5%</td></tr>
+        <tr><td>Reference typed by hand</td><td class="n">283</td><td class="n">9.1%</td><td class="n">97.9%</td></tr>
+        <tr><td>Short pay</td><td class="n">269</td><td class="n">8.0%</td><td class="n">98.5%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="body"><p class="note" style="margin:0">Multi-invoice payments are 11% of payments and a third of the dollars, and they're where the engine is weakest. Short pays match well, which is its own problem: 269 deducted $276K, and $183K of that (66%) was for reasons that don't hold up. If "matched" closes the item, it's written off without anyone disputing it.</p></div>
+  </section>
+
+  <section class="card got">
+    <div class="head"><h2>The part I got wrong</h2></div>
+    <div class="body"><p style="margin:0">I expected payments with a clean reference to be the safe 100%. They came in at 98.2%, and it took a while to see why: the engine was right about them, but an earlier wrong amount match had already consumed their invoice. I'd been treating each payment's accuracy as independent. It isn't, which is why the scoring runs in date order and counts the knock-on failures separately.</p></div>
+  </section>
+
+  <footer>
+    <span>Synthetic data, fixed seed. <code>python3 run.py</code> · stdlib · ~2s</span>
+    <span>Syed Ahmed Basharat Ali · sabasharat.ali@gmail.com · <a href="https://basharat.net">basharat.net</a> · <a href="https://github.com/sa-basharat-ali/cash-application-truth">source</a></span>
+  </footer>
+</div>
+</body>
+</html>
