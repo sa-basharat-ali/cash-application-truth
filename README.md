@@ -75,4 +75,6 @@ why the scoring here runs in date order and counts the knock-on failures separat
 | `models/fct_invoices.sql` | the canonical receivable |
 | `run.py` | the tiered engine (reference, normalized reference, short pay, amount, multi-invoice amount), scored in date order |
 
+Plain-language article: [Why paid invoices still show as past due](https://www.basharat.net/blog/paid-invoices-still-show-past-due)
+
 Syed Ahmed Basharat Ali · sabasharat.ali@gmail.com · basharat.net
